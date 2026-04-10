@@ -1,10 +1,11 @@
 import os
 
-from flask import request, jsonify
+from flask import request
 from openai import OpenAI
 
+from internal.exception import CustomException
 from internal.schema.app_schema import CompletionReq
-from pkg.response import Response, HttpCode
+from pkg.response import success_json, fail_json, validate_error_json
 
 
 class AppHandler:
@@ -15,15 +16,17 @@ class AppHandler:
         query = payload.get("query")
         req = CompletionReq()
         if not req.validate():
-            return req.errors
+            return validate_error_json(req.errors)
+            # return req.errors
 
         api_key = os.getenv("OPENAI_API_KEY")
         if not api_key:
-            return {"error": "OPENAI_API_KEY is not configured."}, 500
+            return fail_json({"content": "OPENAI_API_KEY is not configured."})
+            # return {"error": "OPENAI_API_KEY is not configured."}, 500
 
         client = OpenAI(api_key=api_key)
         completion = client.chat.completions.create(
-            model="gpt-5.4-nano",
+            model="gpt-4",
             messages=[
                 {
                     "role": "system",
@@ -37,8 +40,9 @@ class AppHandler:
         )
 
         content = completion.choices[0].message.content
-        resp = Response(code=HttpCode.SUCCESS, message="", data={"content": content})
-        return jsonify(resp), 200
+        # resp = Response(code=HttpCode.SUCCESS, message="", data=)
+        return success_json({"content": content})
 
     def ping(self):
-        return {"ping": "pong"}
+        raise CustomException("响应异常")
+    # return {"ping": "pong"}
