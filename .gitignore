@@ -1,0 +1,16 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+env/
+venv/
+
+# Environment files
+.env
+
+# IDE files
+.idea/
+
+# Migration or storage artifacts
+storage/
